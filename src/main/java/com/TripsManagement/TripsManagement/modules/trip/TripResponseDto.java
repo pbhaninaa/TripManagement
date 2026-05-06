@@ -1,0 +1,30 @@
+package com.TripsManagement.TripsManagement.modules.trip;
+
+import com.TripsManagement.TripsManagement.common.enums.TripStatusEnum;
+import lombok.Builder;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Builder
+public record TripResponseDto(
+        Long id,
+        Long customerId,
+        String customerName,
+        String destination,
+        LocalDate departureDate,
+        LocalDate returnDate,
+        BigDecimal loanAmount,
+        BigDecimal interestRate,
+        BigDecimal totalAmount,
+        TripStatusEnum status,
+        Long createdById,
+        String createdByName,
+        Long approvedById,
+        String approvedByName,
+        LocalDateTime approvedAt,
+        String notes,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt
+) {}
