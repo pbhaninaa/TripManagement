@@ -2,14 +2,15 @@ package com.TripsManagement.TripsManagement.modules.user;
 
 import lombok.Builder;
 import java.util.List;
+import java.util.UUID;
 
 @Builder
 public record LoginResponseDto(
     String token,
-    Long userId,
+    UUID userId,
     String username,
     String email,
     String fullName,
-    Long tenantId,
+    UUID tenantId,
     List<String> roles
 ) {}

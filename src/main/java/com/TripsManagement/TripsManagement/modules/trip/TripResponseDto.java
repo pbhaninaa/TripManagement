@@ -6,11 +6,12 @@ import lombok.Builder;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Builder
 public record TripResponseDto(
-        Long id,
-        Long customerId,
+        UUID id,
+        UUID customerId,
         String customerName,
         String destination,
         LocalDate departureDate,
@@ -19,9 +20,9 @@ public record TripResponseDto(
         BigDecimal interestRate,
         BigDecimal totalAmount,
         TripStatusEnum status,
-        Long createdById,
+        UUID createdById,
         String createdByName,
-        Long approvedById,
+        UUID approvedById,
         String approvedByName,
         LocalDateTime approvedAt,
         String notes,

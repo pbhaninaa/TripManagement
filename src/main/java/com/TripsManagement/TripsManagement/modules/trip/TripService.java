@@ -7,6 +7,8 @@ import com.TripsManagement.TripsManagement.modules.audit.AuditLogRepository;
 import com.TripsManagement.TripsManagement.modules.customer.CustomerEntity;
 import com.TripsManagement.TripsManagement.modules.customer.CustomerRepository;
 import com.TripsManagement.TripsManagement.modules.tenant.TenantContextManager;
+import com.TripsManagement.TripsManagement.modules.tenant.TenantEntity;
+import com.TripsManagement.TripsManagement.modules.tenant.TenantRepository;
 import com.TripsManagement.TripsManagement.modules.user.UserEntity;
 import com.TripsManagement.TripsManagement.modules.user.UserRepositoryInterface;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -29,11 +32,12 @@ public class TripService {
     private final UserRepositoryInterface userRepository;
     private final TripAssignmentRepository tripAssignmentRepository;
     private final AuditLogRepository auditLogRepository;
+    private final TenantRepository tenantRepository;
 
     @Transactional
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
-    public TripResponseDto createTrip(CreateTripRequest request, Long createdByUserId) {
-        Long tenantId = TenantContextManager.getTenantId();
+    public TripResponseDto createTrip(CreateTripRequest request, UUID createdByUserId) {
+        UUID tenantId = TenantContextManager.getTenantId();
 
         CustomerEntity customer = customerRepository.findByIdAndTenantId(request.customerId(), tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
@@ -50,7 +54,6 @@ public class TripService {
                 .interestRate(request.interestRate())
                 .totalAmount(calculateTotalAmount(request.loanAmount(), request.interestRate()))
                 .status(TripStatusEnum.PENDING)
-                .tenantId(tenantId)
                 .createdBy(createdBy)
                 .build();
 
@@ -63,11 +66,12 @@ public class TripService {
 
     @Transactional
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public TripResponseDto approveTrip(Long tripId, TripDecisionRequest request, Long approvedByUserId) {
-        Long tenantId = TenantContextManager.getTenantId();
+    public TripResponseDto approveTrip(UUID tripId, TripDecisionRequest request, UUID approvedByUserId) {
+        UUID tenantId = TenantContextManager.getTenantId();
 
-        TripEntity trip = tripRepository.findByIdAndTenantId(tripId, tenantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Trip not found"));
+        TripEntity trip = tripRepository.findByIdAndCustomerTenantId(tripId, tenantId).orElseThrow(
+                () -> new ResourceNotFoundException("Trip not found")
+        );
 
         if (trip.getStatus() != TripStatusEnum.PENDING) {
             throw new IllegalStateException("Only pending trips can be approved");
@@ -90,10 +94,10 @@ public class TripService {
 
     @Transactional
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public TripResponseDto rejectTrip(Long tripId, TripDecisionRequest request, Long rejectedByUserId) {
-        Long tenantId = TenantContextManager.getTenantId();
+    public TripResponseDto rejectTrip(UUID tripId, TripDecisionRequest request, UUID rejectedByUserId) {
+        UUID tenantId = TenantContextManager.getTenantId();
 
-        TripEntity trip = tripRepository.findByIdAndTenantId(tripId, tenantId)
+        TripEntity trip = tripRepository.findByIdAndCustomerTenantId(tripId, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Trip not found"));
 
         if (trip.getStatus() != TripStatusEnum.PENDING) {
@@ -112,10 +116,10 @@ public class TripService {
 
     @Transactional
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'AGENT')")
-    public void assignUserToTrip(Long tripId, Long userId) {
-        Long tenantId = TenantContextManager.getTenantId();
+    public void assignUserToTrip(UUID tripId, UUID userId) {
+        UUID tenantId = TenantContextManager.getTenantId();
 
-        TripEntity trip = tripRepository.findByIdAndTenantId(tripId, tenantId)
+        TripEntity trip = tripRepository.findByIdAndCustomerTenantId(tripId, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Trip not found"));
 
         UserEntity user = userRepository.findByIdAndTenantId(userId, tenantId)
@@ -125,7 +129,6 @@ public class TripService {
                 .trip(trip)
                 .user(user)
                 .assignedAt(LocalDateTime.now())
-                .tenantId(tenantId)
                 .build();
 
         tripAssignmentRepository.save(assignment);
@@ -135,23 +138,23 @@ public class TripService {
 
     @Transactional(readOnly = true)
     public Page<TripResponseDto> getAllTrips(Pageable pageable) {
-        Long tenantId = TenantContextManager.getTenantId();
-        return tripRepository.findAllByTenantId(tenantId, pageable)
+        UUID tenantId = TenantContextManager.getTenantId();
+        return tripRepository.findAllByCustomer_Tenant_Id(tenantId, pageable)
                 .map(this::mapToDto);
     }
 
     @Transactional(readOnly = true)
-    public TripResponseDto getTripById(Long tripId) {
-        Long tenantId = TenantContextManager.getTenantId();
-        TripEntity trip = tripRepository.findByIdAndTenantId(tripId, tenantId)
+    public TripResponseDto getTripById(UUID tripId) {
+        UUID tenantId = TenantContextManager.getTenantId();
+        TripEntity trip = tripRepository.findByIdAndCustomerTenantId(tripId, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Trip not found"));
         return mapToDto(trip);
     }
 
     @Transactional(readOnly = true)
     public List<TripResponseDto> getTripsByStatus(TripStatusEnum status) {
-        Long tenantId = TenantContextManager.getTenantId();
-        return tripRepository.findByTenantIdAndStatus(tenantId, status)
+        UUID tenantId = TenantContextManager.getTenantId();
+        return tripRepository.findByCustomer_Tenant_IdAndStatus(tenantId, status)
                 .stream()
                 .map(this::mapToDto)
                 .toList();
@@ -185,14 +188,18 @@ public class TripService {
                 .build();
     }
 
-    private void logAudit(Long userId, String action, String details) {
+    private void logAudit(UUID userId, String action, String details) {
+        UserEntity user = userId != null ? userRepository.findById(userId).orElse(null) : null;
+        UUID tenantId = TenantContextManager.getTenantId();
+        TenantEntity tenant = tenantId != null ? tenantRepository.findById(tenantId).orElse(null) : null;
+
         AuditLog log = AuditLog.builder()
-                .userId(userId)
+                .user(user)
+                .tenant(tenant)
                 .action(action)
                 .entityType("TRIP")
                 .details(details)
                 .timestamp(LocalDateTime.now())
-                .tenantId(TenantContextManager.getTenantId())
                 .build();
         auditLogRepository.save(log);
     }

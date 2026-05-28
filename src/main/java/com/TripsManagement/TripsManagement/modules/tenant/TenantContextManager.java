@@ -1,17 +1,19 @@
 package com.TripsManagement.TripsManagement.modules.tenant;
 
+import java.util.UUID;
+
 public final class TenantContextManager {
 
-    private static final ThreadLocal<Long> CURRENT_TENANT = new ThreadLocal<>();
+    private static final ThreadLocal<UUID> CURRENT_TENANT = new ThreadLocal<>();
 
     private TenantContextManager() {
     }
 
-    public static void setTenantId(Long tenantId) {
+    public static void setTenantId(UUID tenantId) {
         CURRENT_TENANT.set(tenantId);
     }
 
-    public static Long getTenantId() {
+    public static UUID getTenantId() {
         return CURRENT_TENANT.get();
     }
 

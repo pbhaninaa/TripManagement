@@ -14,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/customers")
 @RequiredArgsConstructor
@@ -44,7 +46,7 @@ public class CustomerController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get customer by ID")
-    public ResponseEntity<ApiResponse<CustomerResponse>> getCustomerById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<CustomerResponse>> getCustomerById(@PathVariable UUID id) {
         CustomerResponse customer = customerService.getCustomerById(id);
         return ResponseEntity.ok(ApiResponse.success(customer, "Customer retrieved successfully"));
     }
@@ -52,7 +54,7 @@ public class CustomerController {
     @PutMapping("/{id}")
     @Operation(summary = "Update customer")
     public ResponseEntity<ApiResponse<CustomerResponse>> updateCustomer(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody CustomerRequestRecord request,
             @AuthenticationPrincipal SecurityUserPrincipal principal
     ) {
@@ -63,7 +65,7 @@ public class CustomerController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Deactivate customer")
     public ResponseEntity<ApiResponse<Void>> deactivateCustomer(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @AuthenticationPrincipal SecurityUserPrincipal principal
     ) {
         customerService.deactivateCustomer(id, principal.getId());

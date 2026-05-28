@@ -6,6 +6,7 @@ import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.Map;
+import java.util.UUID;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -53,9 +54,11 @@ public class JwtTokenService {
         return extractAllClaims(token).getSubject();
     }
 
-    public Long extractTenantId(String token) {
-        Number value = extractAllClaims(token).get("tenantId", Number.class);
-        return value.longValue();
+    public UUID extractTenantId(String token) {
+        String tenantId = extractAllClaims(token)
+                .get("tenantId", String.class);
+
+        return tenantId != null ? UUID.fromString(tenantId) : null;
     }
 
     public boolean isTokenValid(String token, String expectedUsername) {

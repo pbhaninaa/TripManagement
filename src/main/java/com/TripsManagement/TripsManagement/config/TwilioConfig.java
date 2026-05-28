@@ -12,19 +12,24 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 public class TwilioConfig {
 
-    @Value("${twilio.accountSid}")
+    @Value("${twilio.accountSid:${twilio.account.sid:}}")
     private String accountSid;
 
-    @Value("${twilio.authToken}")
+    @Value("${twilio.authToken:${twilio.auth.token:}}")
     private String authToken;
 
-    @Value("${twilio.enabled:false}")
+    @Value("${twilio.enabled:true}")
     private boolean enabled;
 
     @PostConstruct
     public void init() {
         if (!enabled) {
             log.info("Twilio is disabled");
+            return;
+        }
+
+        if (accountSid == null || accountSid.isBlank() || authToken == null || authToken.isBlank()) {
+            log.warn("Twilio is enabled but credentials are missing; skipping initialization");
             return;
         }
 

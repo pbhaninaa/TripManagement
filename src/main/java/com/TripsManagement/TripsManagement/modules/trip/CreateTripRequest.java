@@ -6,9 +6,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public record CreateTripRequest(
-    @NotNull Long customerId,
+    @NotNull UUID customerId,
     @NotBlank String destination,
     @NotNull @FutureOrPresent LocalDate departureDate,
     @NotNull LocalDate returnDate,

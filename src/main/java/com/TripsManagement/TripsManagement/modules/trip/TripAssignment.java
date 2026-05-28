@@ -4,6 +4,7 @@ import com.TripsManagement.TripsManagement.common.BaseEntity;
 import com.TripsManagement.TripsManagement.modules.user.UserEntity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
 import lombok.*;
 
 @Entity
@@ -25,7 +26,4 @@ public class TripAssignment extends BaseEntity {
 
     @Column(nullable = false, name = "assigned_at")
     private LocalDateTime assignedAt;
-
-    @Column(name = "tenant_id")
-    private Long tenantId;
 }

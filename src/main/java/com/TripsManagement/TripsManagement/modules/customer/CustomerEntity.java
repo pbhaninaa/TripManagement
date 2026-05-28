@@ -35,7 +35,4 @@ public class CustomerEntity extends BaseEntity {
 
     @Column(nullable = false, name = "is_active")
     private Boolean isActive = true;
-
-    @Column(name = "tenant_id", insertable = false, updatable = false)
-    private Long tenantId;
 }

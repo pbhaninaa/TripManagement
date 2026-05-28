@@ -4,6 +4,7 @@ import com.TripsManagement.TripsManagement.common.BaseEntity;
 import jakarta.persistence.Entity;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -11,7 +12,7 @@ import java.time.LocalDate;
 public class Trip extends BaseEntity {
 
     private String destination;
-    private Double price;
+    private BigDecimal price;
     private LocalDate tripDate;
     private Integer availableSeats;
 }

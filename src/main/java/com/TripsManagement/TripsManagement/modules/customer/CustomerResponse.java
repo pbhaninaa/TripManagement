@@ -1,9 +1,10 @@
 package com.TripsManagement.TripsManagement.modules.customer;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record CustomerResponse(
-    Long id,
+    UUID id,
     String fullName,
     String email,
     String phoneNumber,

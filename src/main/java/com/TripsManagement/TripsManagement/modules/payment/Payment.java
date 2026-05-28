@@ -1,7 +1,7 @@
 package com.TripsManagement.TripsManagement.modules.payment;
 
 import com.TripsManagement.TripsManagement.common.BaseEntity;
-import com.TripsManagement.TripsManagement.modules.client.Client;
+import com.TripsManagement.TripsManagement.modules.client.ClientEntity;
 import com.TripsManagement.TripsManagement.modules.statement.MonthlyStatement;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -16,7 +16,7 @@ import java.time.LocalDate;
 public class Payment extends BaseEntity {
 
     @ManyToOne
-    private Client client;
+    private ClientEntity client;
 
     @ManyToOne
     @JoinColumn(name = "statement_id")

@@ -16,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/trips")
@@ -47,7 +48,7 @@ public class TripController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get trip by ID")
-    public ResponseEntity<ApiResponse<TripResponseDto>> getTripById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TripResponseDto>> getTripById(@PathVariable UUID id) {
         TripResponseDto trip = tripService.getTripById(id);
         return ResponseEntity.ok(ApiResponse.success(trip, "Trip retrieved successfully"));
     }
@@ -64,7 +65,7 @@ public class TripController {
     @PutMapping("/{id}/approve")
     @Operation(summary = "Approve a trip loan")
     public ResponseEntity<ApiResponse<TripResponseDto>> approveTrip(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody TripDecisionRequest request,
             @AuthenticationPrincipal SecurityUserPrincipal principal
     ) {
@@ -75,7 +76,7 @@ public class TripController {
     @PutMapping("/{id}/reject")
     @Operation(summary = "Reject a trip loan")
     public ResponseEntity<ApiResponse<TripResponseDto>> rejectTrip(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody TripDecisionRequest request,
             @AuthenticationPrincipal SecurityUserPrincipal principal
     ) {
@@ -86,8 +87,8 @@ public class TripController {
     @PostMapping("/{tripId}/assign/{userId}")
     @Operation(summary = "Assign user to trip")
     public ResponseEntity<ApiResponse<Void>> assignUserToTrip(
-            @PathVariable Long tripId,
-            @PathVariable Long userId
+            @PathVariable UUID tripId,
+            @PathVariable UUID userId
     ) {
         tripService.assignUserToTrip(tripId, userId);
         return ResponseEntity.ok(ApiResponse.success(null, "User assigned to trip successfully"));

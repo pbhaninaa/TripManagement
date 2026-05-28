@@ -1,8 +1,8 @@
 package com.TripsManagement.TripsManagement.modules.payment;
 
-import com.TripsManagement.TripsManagement.modules.client.Client;
+import com.TripsManagement.TripsManagement.modules.client.ClientEntity;
 import com.TripsManagement.TripsManagement.modules.client.ClientRepository;
-import com.TripsManagement.TripsManagement.modules.loan.Loan;
+import com.TripsManagement.TripsManagement.modules.loan.LoanEntity;
 import com.TripsManagement.TripsManagement.modules.loan.LoanRepository;
 import com.TripsManagement.TripsManagement.modules.statement.MonthlyStatement;
 import com.TripsManagement.TripsManagement.modules.statement.StatementRepository;
@@ -32,9 +32,9 @@ public class StatementScheduler {
 
         YearMonth currentMonth = YearMonth.now();
 
-        List<Client> clients = clientRepository.findAll();
+        List<ClientEntity> clients = clientRepository.findAll();
 
-        for (Client client : clients) {
+        for (ClientEntity client : clients) {
 
             // ===============================
             // CHECK IF STATEMENT EXISTS
@@ -52,11 +52,11 @@ public class StatementScheduler {
             // ===============================
             // GET ACTIVE LOAN
             // ===============================
-            List<Loan> loans = loanRepository.findByClientId(client.getId());
+            List<LoanEntity> loans = loanRepository.findByClientId(client.getId());
 
             BigDecimal loanInstallmentTotal = BigDecimal.ZERO;
 
-            for (Loan loan : loans) {
+            for (LoanEntity loan : loans) {
                 if (loan.getMonthlyInstallment() != null) {
                     loanInstallmentTotal = loanInstallmentTotal.add(loan.getMonthlyInstallment());
                 }

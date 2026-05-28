@@ -1,6 +1,8 @@
 package com.TripsManagement.TripsManagement.modules.audit;
 
 import com.TripsManagement.TripsManagement.common.BaseEntity;
+import com.TripsManagement.TripsManagement.modules.tenant.TenantEntity;
+import com.TripsManagement.TripsManagement.modules.user.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -8,7 +10,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "audit_logs", indexes = {
-    @Index(name = "idx_audit_tenant_user", columnList = "tenant_id, user_id"),
+    @Index(name = "idx_audit_user", columnList = "user_id"),
     @Index(name = "idx_audit_timestamp", columnList = "timestamp")
 })
 @Getter
@@ -18,8 +20,13 @@ import java.time.LocalDateTime;
 @Builder
 public class AuditLog extends BaseEntity {
 
-    @Column(name = "user_id")
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tenant_id", nullable = false)
+    private TenantEntity tenant;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
 
     @Column(nullable = false, length = 150)
     private String action;
@@ -32,7 +39,4 @@ public class AuditLog extends BaseEntity {
 
     @Column(nullable = false)
     private LocalDateTime timestamp;
-
-    @Column(name = "tenant_id")
-    private Long tenantId;
 }

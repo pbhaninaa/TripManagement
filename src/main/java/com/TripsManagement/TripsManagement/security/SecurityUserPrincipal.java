@@ -2,6 +2,7 @@ package com.TripsManagement.TripsManagement.security;
 
 import com.TripsManagement.TripsManagement.modules.user.UserEntity;
 import java.util.Collection;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
@@ -11,8 +12,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 @Getter
 public class SecurityUserPrincipal implements UserDetails {
 
-    private final Long id;
-    private final Long tenantId;
+    private final UUID id;
+    private final UUID tenantId;
     private final String username;
     private final String password;
     private final boolean active;

@@ -3,6 +3,8 @@ package com.TripsManagement.TripsManagement.modules.notification;
 import com.TripsManagement.TripsManagement.common.enums.NotificationStatusEnum;
 import com.TripsManagement.TripsManagement.common.enums.NotificationType;
 import com.TripsManagement.TripsManagement.modules.tenant.TenantContextManager;
+import com.TripsManagement.TripsManagement.modules.tenant.TenantEntity;
+import com.TripsManagement.TripsManagement.modules.tenant.TenantRepository;
 import com.TripsManagement.TripsManagement.services.TwilioWhatsAppService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -22,22 +25,27 @@ public class NotificationService {
 
     private final TwilioWhatsAppService twilioService;
     private final NotificationLogRepository notificationLogRepository;
+    private final TenantRepository tenantRepository;
 
     @Async
     @Transactional
     @Retryable(
-        maxAttempts = 3,
-        backoff = @Backoff(delay = 2000, multiplier = 2)
+            maxAttempts = 3,
+            backoff = @Backoff(delay = 2000, multiplier = 2)
     )
-    public void sendWhatsAppNotification(WhatsAppMessageRequest request) {
-        Long tenantId = TenantContextManager.getTenantId();
+    public void sendWhatsAppNotification(
+            UUID tenantId,
+            WhatsAppMessageRequest request) {
+
+        TenantEntity tenant = tenantRepository.findById(tenantId)
+                .orElse(null);
 
         NotificationLogEntity notificationLog = NotificationLogEntity.builder()
                 .recipient(request.to())
                 .message(request.message())
                 .type(NotificationType.WHATSAPP)
                 .status(NotificationStatusEnum.PENDING)
-                .tenantId(tenantId)
+                .tenant(tenant)
                 .sentAt(LocalDateTime.now())
                 .build();
 
@@ -51,15 +59,18 @@ public class NotificationService {
             notificationLog.setDeliveredAt(LocalDateTime.now());
 
             log.info("WhatsApp notification sent successfully to: {}", request.to());
+
         } catch (Exception e) {
+
             notificationLog.setStatus(NotificationStatusEnum.FAILED);
             notificationLog.setErrorMessage(e.getMessage());
+
             log.error("Failed to send WhatsApp notification to: {}", request.to(), e);
+
         } finally {
             notificationLogRepository.save(notificationLog);
         }
     }
-
     @Async
     public void sendTripApprovalNotification(String customerWhatsApp, String customerName, String destination) {
         String message = String.format(
@@ -69,7 +80,8 @@ public class NotificationService {
         );
         
         WhatsAppMessageRequest request = new WhatsAppMessageRequest(customerWhatsApp, message);
-        sendWhatsAppNotification(request);
+        UUID tenantId = TenantContextManager.getTenantId();
+        sendWhatsAppNotification(tenantId, request);
     }
 
     @Async
@@ -81,18 +93,20 @@ public class NotificationService {
         );
         
         WhatsAppMessageRequest request = new WhatsAppMessageRequest(customerWhatsApp, message);
-        sendWhatsAppNotification(request);
+        UUID tenantId = TenantContextManager.getTenantId();
+        sendWhatsAppNotification(tenantId, request);
     }
 
     @Async
     public void sendCustomNotification(String to, String message) {
         WhatsAppMessageRequest request = new WhatsAppMessageRequest(to, message);
-        sendWhatsAppNotification(request);
+        UUID tenantId = TenantContextManager.getTenantId();
+        sendWhatsAppNotification(tenantId, request);
     }
 
     @Transactional(readOnly = true)
-    public NotificationLogEntity getNotificationById(Long id) {
-        Long tenantId = TenantContextManager.getTenantId();
+    public NotificationLogEntity getNotificationById(UUID id) {
+        UUID tenantId = TenantContextManager.getTenantId();
         return notificationLogRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new RuntimeException("Notification not found"));
     }

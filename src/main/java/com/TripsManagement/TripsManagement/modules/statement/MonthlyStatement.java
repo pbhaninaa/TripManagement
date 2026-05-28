@@ -2,7 +2,7 @@ package com.TripsManagement.TripsManagement.modules.statement;
 
 import com.TripsManagement.TripsManagement.common.BaseEntity;
 import com.TripsManagement.TripsManagement.common.StatementStatus;
-import com.TripsManagement.TripsManagement.modules.client.Client;
+import com.TripsManagement.TripsManagement.modules.client.ClientEntity;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -14,9 +14,9 @@ import java.time.YearMonth;
 @Data
 public class MonthlyStatement extends BaseEntity {
 
-    @ManyToOne
-    @JoinColumn(name = "client_id")
-    private Client client;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "client_id", nullable = false)
+    private ClientEntity client;
 
     @Column(nullable = false)
     private String month; //

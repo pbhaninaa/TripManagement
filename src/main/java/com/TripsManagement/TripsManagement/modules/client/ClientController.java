@@ -14,12 +14,12 @@ public class ClientController {
     private final ClientService service;
 
     @PostMapping
-    public ApiResponse<Client> create(@RequestBody Client client) {
-        return new ApiResponse<>(true, service.create(client), "Created");
+    public ApiResponse<ClientEntity> create(@RequestBody ClientEntity client) {
+        return new ApiResponse<>(true, service.registerClient(client), "Created");
     }
 
     @GetMapping
-    public ApiResponse<List<Client>> getAll() {
+    public ApiResponse<List<ClientEntity>> getAll() {
         return new ApiResponse<>(true, service.getAll(), "List");
     }
 }

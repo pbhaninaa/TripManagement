@@ -6,6 +6,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.UUID;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -38,7 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             String token = authHeader.substring(7);
             String username = jwtService.extractUsername(token);
-            Long tenantId = jwtService.extractTenantId(token);
+            UUID tenantId = jwtService.extractTenantId(token);
 
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 SecurityUserPrincipal userDetails =

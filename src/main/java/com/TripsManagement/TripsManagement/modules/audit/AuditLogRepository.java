@@ -4,8 +4,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
-    Page<AuditLog> findAllByTenantId(Long tenantId, Pageable pageable);
-    Page<AuditLog> findByTenantIdAndUserId(Long tenantId, Long userId, Pageable pageable);
-    Page<AuditLog> findByTenantIdAndEntityType(Long tenantId, String entityType, Pageable pageable);
+import java.util.UUID;
+
+public interface AuditLogRepository extends JpaRepository<AuditLog, UUID> {
+    Page<AuditLog> findAllByTenantId(UUID tenantId, Pageable pageable);
+    Page<AuditLog> findByTenantIdAndUserId(UUID tenantId, UUID userId, Pageable pageable);
+    Page<AuditLog> findByTenantIdAndEntityType(UUID tenantId, String entityType, Pageable pageable);
 }

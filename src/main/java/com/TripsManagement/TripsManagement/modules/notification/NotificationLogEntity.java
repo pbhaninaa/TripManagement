@@ -3,8 +3,10 @@ package com.TripsManagement.TripsManagement.modules.notification;
 import com.TripsManagement.TripsManagement.common.BaseEntity;
 import com.TripsManagement.TripsManagement.common.enums.NotificationStatusEnum;
 import com.TripsManagement.TripsManagement.common.enums.NotificationType;
+import com.TripsManagement.TripsManagement.modules.tenant.TenantEntity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
 import lombok.*;
 
 @Entity
@@ -15,6 +17,10 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class NotificationLogEntity extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tenant_id", nullable = false)
+    private TenantEntity tenant;
 
     @Column(nullable = false, length = 50)
     private String recipient;
@@ -45,7 +51,4 @@ public class NotificationLogEntity extends BaseEntity {
 
     @Column(name = "delivered_at")
     private LocalDateTime deliveredAt;
-
-    @Column(name = "tenant_id")
-    private Long tenantId;
 }

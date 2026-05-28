@@ -16,7 +16,7 @@ public class TwilioWhatsAppService implements MessagingService {
     @Value("${twilio.whatsappNumber}")
     private String fromNumber;
 
-    @Value("${twilio.enabled:false}")
+    @Value("${twilio.enabled:true}")
     private boolean enabled;
 
     @Override
@@ -32,6 +32,9 @@ public class TwilioWhatsAppService implements MessagingService {
 
         if (message == null || message.isBlank()) {
             throw new IllegalArgumentException("Message is required");
+        }
+        if (fromNumber == null || fromNumber.isBlank()) {
+            throw new IllegalArgumentException("Twilio WhatsApp sender number is not configured");
         }
 
         String normalizedTo = normalizeWhatsAppNumber(to);
