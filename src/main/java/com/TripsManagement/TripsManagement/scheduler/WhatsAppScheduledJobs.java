@@ -28,7 +28,7 @@ public class WhatsAppScheduledJobs {
      * Send morning lift confirmation messages
      * Runs every day at 6:30 AM
      */
-    @Scheduled(cron = "0 30 6 * * MON-FRI")
+    @Scheduled(cron = "${app.schedule.morning-cron:0 30 6 * * MON-FRI}")
     public void sendMorningConfirmations() {
         log.info("Starting morning lift confirmation messages");
 
@@ -59,7 +59,7 @@ public class WhatsAppScheduledJobs {
      * Send afternoon pickup reminder messages
      * Runs every day at 4:30 PM
      */
-    @Scheduled(cron = "0 30 16 * * MON-FRI")
+    @Scheduled(cron = "${app.schedule.afternoon-cron:0 30 16 * * MON-FRI}")
     public void sendAfternoonReminders() {
         log.info("Starting afternoon pickup reminder messages");
 

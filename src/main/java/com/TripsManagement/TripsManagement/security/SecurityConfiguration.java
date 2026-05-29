@@ -49,7 +49,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/health").permitAll()
                         .requestMatchers("/api/whatsapp/webhook/**").permitAll()
                         .requestMatchers("/webhook/whatsapp/**").permitAll()
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll() // disabled via springdoc.* in prod profile
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .anyRequest().authenticated()
                 )

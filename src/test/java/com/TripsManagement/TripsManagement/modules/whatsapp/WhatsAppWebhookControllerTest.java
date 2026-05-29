@@ -2,7 +2,10 @@ package com.TripsManagement.TripsManagement.modules.whatsapp;
 
 import com.TripsManagement.TripsManagement.modules.client.ClientEntity;
 import com.TripsManagement.TripsManagement.modules.client.ClientRepository;
+import com.TripsManagement.TripsManagement.modules.client.ClientService;
 import com.TripsManagement.TripsManagement.modules.lift.DailyLiftConfirmationService;
+import com.TripsManagement.TripsManagement.modules.loan.LoanService;
+import com.TripsManagement.TripsManagement.security.TwilioWebhookSignatureValidator;
 import com.TripsManagement.TripsManagement.modules.route.Route;
 import com.TripsManagement.TripsManagement.modules.route.RouteRepository;
 import com.TripsManagement.TripsManagement.modules.tenant.TenantEntity;
@@ -40,13 +43,26 @@ class WhatsAppWebhookControllerTest {
     private WhatsAppService whatsAppService;
     @Mock
     private TenantRepository tenantRepository;
+    @Mock
+    private LoanService loanService;
+    @Mock
+    private ClientService clientService;
+    @Mock
+    private TwilioWebhookSignatureValidator webhookSignatureValidator;
 
     @InjectMocks
     private WhatsAppWebhookController controller;
 
+    @org.junit.jupiter.api.BeforeEach
+    void setUp() {
+        when(webhookSignatureValidator.isValid(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(true);
+    }
+
     @Test
     void shouldRejectPayloadWhenBodyMissing() {
         ResponseEntity<String> response = controller.handleIncomingMessage(
+                null,
                 Map.of("From", "whatsapp:+27782141216", "MessageSid", "SM-1")
         );
 
@@ -59,6 +75,7 @@ class WhatsAppWebhookControllerTest {
         when(clientRepository.findByPhoneNumber("+27782141216")).thenReturn(null);
 
         ResponseEntity<String> response = controller.handleIncomingMessage(
+                null,
                 Map.of("From", "whatsapp:+27782141216", "Body", "1", "MessageSid", "SM-2")
         );
 
@@ -80,6 +97,7 @@ class WhatsAppWebhookControllerTest {
         when(whatsAppService.hasProcessedInboundMessage(tenantId, "SM-3")).thenReturn(true);
 
         ResponseEntity<String> response = controller.handleIncomingMessage(
+                null,
                 Map.of("From", "whatsapp:+27782141216", "Body", "1", "MessageSid", "SM-3")
         );
 
@@ -108,6 +126,7 @@ class WhatsAppWebhookControllerTest {
         when(routeRepository.findByTenantIdAndActiveTrue(tenantId)).thenReturn(List.of(route));
 
         ResponseEntity<String> response = controller.handleIncomingMessage(
+                null,
                 Map.of("From", "whatsapp:+27782141216", "Body", "1", "MessageSid", "SM-4")
         );
 

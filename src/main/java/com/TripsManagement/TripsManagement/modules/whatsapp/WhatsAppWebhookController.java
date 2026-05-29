@@ -10,8 +10,10 @@ import com.TripsManagement.TripsManagement.modules.route.Route;
 import com.TripsManagement.TripsManagement.modules.route.RouteRepository;
 import com.TripsManagement.TripsManagement.modules.tenant.TenantEntity;
 import com.TripsManagement.TripsManagement.modules.tenant.TenantRepository;
+import com.TripsManagement.TripsManagement.security.TwilioWebhookSignatureValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,12 +35,21 @@ public class WhatsAppWebhookController {
     private final TenantRepository tenantRepository;
     private final LoanService loanService;
     private final ClientService clientService;
+    private final TwilioWebhookSignatureValidator webhookSignatureValidator;
 
     /**
      * Handle incoming WhatsApp messages from Twilio
      */
     @PostMapping
-    public ResponseEntity<String> handleIncomingMessage(@RequestParam Map<String, String> payload) {
+    public ResponseEntity<String> handleIncomingMessage(
+            @RequestHeader(value = "X-Twilio-Signature", required = false) String twilioSignature,
+            @RequestParam Map<String, String> payload
+    ) {
+        if (!webhookSignatureValidator.isValid(twilioSignature, payload)) {
+            log.warn("Rejected WhatsApp webhook with invalid Twilio signature");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid signature");
+        }
+
         try {
             String messageSid = payload.get("MessageSid");
             String from = payload.get("From"); // whatsapp:+1234567890

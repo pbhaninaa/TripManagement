@@ -21,7 +21,7 @@ public class InvoiceScheduler {
     private final TenantSettingsService tenantSettingsService;
     private final TenantRepository tenantRepository;
 
-    @Scheduled(cron = "0 0 1 * * *") // 1st of every month at 01:00
+    @Scheduled(cron = "${app.schedule.invoice-cron:0 0 1 * * *}")
     public void generateAndSendMonthlyInvoices() {
 
         List<TenantEntity> tenants = tenantRepository.findAll();
